@@ -1,7 +1,7 @@
-<bar protocol-version="0" version="1.0.0" id="github-trending" title="GitHub Trending · 热门仓库"
-     category="developer-tools" description="GitHub Trending in your menu bar: the menu bar shows today's No.1 trending repository, and the panel lists the top 10 with language, stars gained today (or this week) and description. Switch between daily and weekly, filter by language (TypeScript, Python, Rust, Go and more), click a repository to open it on GitHub. Data is parsed from the public github.com/trending page — no token, no account. Refreshes every 6 hours; your period and language choices are stored only on this machine. GitHub 热门仓库看板：菜单栏显示今日 Trending 第一名，面板列 Top 10 仓库的语言、今日（或本周）新增 star 和简介。可切换每日/每周，按语言过滤（TypeScript、Python、Rust、Go 等），点击直达仓库。数据来自 github.com/trending 公开页面，不用 token 不用账号；每 6 小时刷新，周期和语言选择只存在本机。"
+<bar protocol-version="0" version="1.0.1" id="github-trending" title="GitHub Trending · GitHub 热门"
+     category="developer-tools" description="GitHub 热门看板：菜单栏显示今日 Trending 第一名，面板列 Top 10 仓库的语言、总星数和今日新增，可切今日/本周并按语言过滤，每 6 小时更新，无需 token。GitHub Trending in your menu bar: today's No.1 repo and the top 10 with language and stars gained, daily/weekly and language filters, no token needed."
      license="MIT" refresh="6h" material="glass"
-     icon="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRjk3MzE2IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBvbHlsaW5lIHBvaW50cz0iMjIgNyAxMy41IDE1LjUgOC41IDEwLjUgMiAxNyIvPjxwb2x5bGluZSBwb2ludHM9IjE2IDcgMjIgNyAyMiAxMyIvPjwvc3ZnPg==">
+     icon="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRjk3MzE2IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBvbHlsaW5lIHBvaW50cz0iMjIgNyAxMy41IDE1LjUgOC41IDEwLjUgMiAxNyIvPjxwb2x5bGluZSBwb2ludHM9IjE2IDcgMjIgNyAyMiAxMyIvPjwvc3ZnPg=">
   <permissions>
     <network origin="https://github.com" />
   </permissions>

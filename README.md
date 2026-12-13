@@ -1,4 +1,12 @@
-# GitHub Trending · 热门仓库
+# GitHub Trending · GitHub 热门
+
+## 中文
+
+菜单栏 GitHub 热门：菜单栏显示今日 Trending 第一名，面板列 Top 10 仓库的语言、总星数、简介和今日新增星数。可切换今日/本周，按语言过滤，点击仓库直达 GitHub。每 6 小时更新，无需 token 和账号。
+
+**用法**：下载 `github-trending.bar` 双击安装，或在 Awesome.Metrix.Bar 里安装。面板顶部切换今日/本周和语言，偏好只存本机。
+
+## English
 
 A [Metrix.Bar](https://metrix.bar/) menu-bar dashboard for GitHub
 Trending: today's No.1 repository in your menu bar, the top 10 one
