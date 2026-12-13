@@ -1,0 +1,268 @@
+<bar protocol-version="0" version="1.0.0" id="github-trending" title="GitHub Trending · 热门仓库"
+     category="developer-tools" description="GitHub Trending in your menu bar: the menu bar shows today's No.1 trending repository, and the panel lists the top 10 with language, stars gained today (or this week) and description. Switch between daily and weekly, filter by language (TypeScript, Python, Rust, Go and more), click a repository to open it on GitHub. Data is parsed from the public github.com/trending page — no token, no account. Refreshes every 6 hours; your period and language choices are stored only on this machine. GitHub 热门仓库看板：菜单栏显示今日 Trending 第一名，面板列 Top 10 仓库的语言、今日（或本周）新增 star 和简介。可切换每日/每周，按语言过滤（TypeScript、Python、Rust、Go 等），点击直达仓库。数据来自 github.com/trending 公开页面，不用 token 不用账号；每 6 小时刷新，周期和语言选择只存在本机。"
+     license="MIT" refresh="6h" material="glass"
+     icon="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRjk3MzE2IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBvbHlsaW5lIHBvaW50cz0iMjIgNyAxMy41IDE1LjUgOC41IDEwLjUgMiAxNyIvPjxwb2x5bGluZSBwb2ludHM9IjE2IDcgMjIgNyAyMiAxMyIvPjwvc3ZnPg==">
+  <permissions>
+    <network origin="https://github.com" />
+  </permissions>
+  <docs><![CDATA[GitHub Trending · 热门仓库 — what's hot on GitHub today, in your menu bar.
+
+The menu bar shows today's No.1 trending repository (e.g. "★ context-mode").
+The panel lists the top 10 repositories with their language, how many stars
+they gained today (or this week) and a short description. Click a repository
+to open it on GitHub.
+
+Tap 今日 / 本周 to switch between the daily and weekly charts, and tap a
+language (TypeScript, Python, Rust, Go, …) to filter. Your choices are
+stored only in this dashboard's local storage.
+
+Source: the public github.com/trending page, parsed directly — GitHub has
+no official Trending API. No token, no account. Refreshes every 6 hours;
+tap 刷新 to check now. If GitHub is unreachable, the last successful list
+stays on screen with a note.]]></docs>
+  <script apis="match-media localStorage"><![CDATA[
+// GitHub Trending · 热门仓库 for Metrix.Bar. MIT License.
+// Source: public https://github.com/trending page (no official API, no token).
+// Daily/weekly + language filter; choices and cache are local-only.
+
+const h = (type, props, ...children) =>
+  ({type, props: props || {}, children: children.flat().filter(c => c != null && c !== false && c !== "")});
+
+const STORE_KEY = "github-trending:v1";
+const TOP_N = 10;
+const LANGS = [
+  {slug: "", label: "全部"},
+  {slug: "typescript", label: "TypeScript"},
+  {slug: "python", label: "Python"},
+  {slug: "rust", label: "Rust"},
+  {slug: "go", label: "Go"},
+  {slug: "javascript", label: "JavaScript"},
+  {slug: "java", label: "Java"},
+  {slug: "c++", label: "C++"},
+  {slug: "swift", label: "Swift"},
+  {slug: "kotlin", label: "Kotlin"},
+  {slug: "shell", label: "Shell"},
+];
+const LANG_COLORS = {
+  TypeScript: "#3178C6", Python: "#3572A5", Rust: "#DEA584", Go: "#00ADD8",
+  JavaScript: "#F1E05A", Java: "#B07219", "C++": "#F34B7D", C: "#555555",
+  Swift: "#F05138", Kotlin: "#A97BFF", Shell: "#89E051", HTML: "#E34C26",
+  CSS: "#663399", Ruby: "#701516", PHP: "#4F5D95", Vue: "#41B883",
+  "C#": "#178600", Dart: "#00B4AB", Lua: "#2C2D72", Zig: "#EC915C",
+};
+
+let store = null;
+function loadStore() {
+  if (store) return store;
+  try {
+    const data = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if (data && data.cache && typeof data.cache === "object") { store = data; return store; }
+  } catch {}
+  store = {since: "daily", lang: "", cache: {}, error: ""};
+  return store;
+}
+function saveStore() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch {}
+}
+function cacheKey(since, lang) { return since + ":" + lang; }
+function currentEntry() {
+  const s = loadStore();
+  return s.cache[cacheKey(s.since, s.lang)] || null;
+}
+
+function decodeEntities(text) {
+  return (text || "")
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(parseInt(n, 10)))
+    .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#39;/g, "'")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&");
+}
+function stripTags(html) {
+  return decodeEntities((html || "").replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim();
+}
+
+// Parse github.com/trending HTML. Anchored on stable hooks (Box-row article,
+// h2 repo link, programmingLanguage itemprop, "N stars today/this week")
+// with fallbacks, so cosmetic markup changes degrade instead of breaking.
+function parseTrending(html) {
+  const repos = [];
+  const chunks = String(html || "").split(/<article[^>]*class="Box-row"[^>]*>/).slice(1);
+  for (const chunk of chunks) {
+    const link = chunk.match(/<h2[^>]*>\s*<a[^>]*href="\/([^"/\s]+)\/([^"/\s]+)"/);
+    if (!link) continue;
+    const owner = decodeEntities(link[1]);
+    const name = decodeEntities(link[2]);
+    if (owner === "sponsors" || owner === "login") continue;
+    const descMatch = chunk.match(/<p[^>]*class="col-9[^"]*"[^>]*>([\s\S]*?)<\/p>/);
+    const langMatch = chunk.match(/itemprop="programmingLanguage">([^<]+)</);
+    const gainedMatch = chunk.match(/([\d,]+)\s+stars?\s+(?:today|this week|this month)/);
+    const totalMatch = chunk.match(new RegExp('href="/' +
+      owner.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "/" +
+      name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") +
+      '/stargazers"[^>]*>[\\s\\S]*?([\\d,]+)\\s*</a>'));
+    repos.push({
+      owner, name,
+      full: owner + "/" + name,
+      url: "https://github.com/" + owner + "/" + name,
+      desc: descMatch ? stripTags(descMatch[1]) : "",
+      lang: langMatch ? decodeEntities(langMatch[1].trim()) : "",
+      gained: gainedMatch ? parseInt(gainedMatch[1].replace(/,/g, ""), 10) : null,
+      total: totalMatch ? parseInt(totalMatch[1].replace(/,/g, ""), 10) : null,
+    });
+    if (repos.length >= 25) break;
+  }
+  return repos;
+}
+
+async function fetchTrending(since, lang) {
+  const path = lang ? "/trending/" + encodeURIComponent(lang) : "/trending";
+  const resp = await fetch("https://github.com" + path + "?since=" + since);
+  if (!resp.ok) throw new Error("GitHub HTTP " + resp.status);
+  const repos = parseTrending(await resp.text());
+  if (!repos.length) throw new Error("Trending 页面解析为空");
+  return repos;
+}
+
+let inFlight = false;
+async function run(force) {
+  if (inFlight) return;
+  const s = loadStore();
+  const entry = currentEntry();
+  if (!force && entry && Date.now() - entry.checkedAt < 3600 * 1000) return;
+  inFlight = true;
+  $metrix.invalidate();
+  try {
+    // Fetch both periods for the chosen language so 今日/本周 switching is instant.
+    const [daily, weekly] = await Promise.all([
+      fetchTrending("daily", s.lang),
+      fetchTrending("weekly", s.lang),
+    ]);
+    const now = Date.now();
+    s.cache[cacheKey("daily", s.lang)] = {repos: daily, checkedAt: now};
+    s.cache[cacheKey("weekly", s.lang)] = {repos: weekly, checkedAt: now};
+    s.error = "";
+  } catch (e) {
+    s.error = "拉取失败（" + String(e && e.message || e) + "），显示上次数据";
+  }
+  saveStore();
+  inFlight = false;
+  $metrix.invalidate();
+}
+
+function setSince(since) {
+  const s = loadStore();
+  if (s.since === since) return;
+  s.since = since;
+  saveStore();
+  $metrix.invalidate();
+  void run(false);
+}
+function setLang(lang) {
+  const s = loadStore();
+  if (s.lang === lang) return;
+  s.lang = lang;
+  saveStore();
+  $metrix.invalidate();
+  void run(true);
+}
+
+function fmtNum(n) {
+  if (n == null) return "";
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+function localTime(ts) {
+  const d = new Date(ts);
+  const pad = n => String(n).padStart(2, "0");
+  return (d.getMonth() + 1) + "月" + d.getDate() + "日 " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+function truncate(text, max) {
+  return text.length > max ? text.slice(0, max - 1) + "…" : text;
+}
+
+const text = (value, props) => h("Text", {fontSize: 12.5, ...props}, value);
+const caption = (value, props) => text(value, {fontSize: 11, textColor: "textMuted", ...props});
+
+function chip(label, active, onClick) {
+  return h("Text", {fontSize: 11, fontWeight: active ? 700 : 400,
+    textColor: active ? "accent" : "textMuted", paddingX: 4, paddingY: 2,
+    onClick}, (active ? "● " : "") + label);
+}
+
+function repoRow(repo, index, since) {
+  const detail = [repo.lang || null,
+    repo.total != null ? "★ " + fmtNum(repo.total) : null,
+    repo.desc ? truncate(repo.desc, 72) : null].filter(Boolean).join(" · ");
+  return h("Row", {key: repo.full, alignItems: "center", gap: 8, paddingY: 5, paddingX: 4,
+      radius: 6, fillWidth: true, hover: {background: "surfaceHover"},
+      tooltip: "点击打开 " + repo.url,
+      onClick: () => { $metrix.openURL(repo.url); }},
+    text(String(index + 1), {fontWeight: 700, fontFeatures: "tnum", width: 18,
+      textColor: index < 3 ? "accent" : "textMuted"}),
+    h("Box", {width: 8, height: 8, radius: 4, shrink: 0,
+      background: LANG_COLORS[repo.lang] || "#8E8E93"}),
+    h("Column", {grow: 1, basis: 0, minWidth: 0, gap: 2},
+      text(repo.full, {fontWeight: 600}),
+      caption(detail)),
+    repo.gained != null
+      ? text("+" + fmtNum(repo.gained) + " ★", {fontWeight: 600, fontFeatures: "tnum"})
+      : null);
+}
+
+export default {
+  async scheduled(env) {
+    await Promise.race([run(true), new Promise(r => setTimeout(r, 45000))]);
+  },
+
+  render(env) {
+    const s = loadStore();
+    const entry = currentEntry();
+    if (!entry && !inFlight) setTimeout(() => { void run(true); }, 0);
+    const repos = entry ? entry.repos.slice(0, TOP_N) : [];
+    const top = repos[0];
+    const periodLabel = s.since === "daily" ? "今日" : "本周";
+    const langLabel = (LANGS.find(l => l.slug === s.lang) || LANGS[0]).label;
+    const trayTitle = top ? "★ " + truncate(top.name, 24) : "★ Trending";
+    return {
+      tray: {
+        title: trayTitle,
+        tooltip: top
+          ? periodLabel + " Trending 第 1：" + top.full +
+            (top.gained != null ? "（+" + fmtNum(top.gained) + " ★）" : "")
+          : "GitHub Trending · 点击看 Top 10",
+        error: "",
+        menu: [
+          {label: "立即刷新", onClick: () => { void run(true); }},
+          {label: "今日榜", onClick: () => setSince("daily")},
+          {label: "本周榜", onClick: () => setSince("weekly")},
+          {separator: true},
+          {label: "打开 github.com/trending",
+            onClick: () => { $metrix.openURL("https://github.com/trending?since=" + s.since); }},
+        ],
+      },
+      panel: h("Column", {preferredWidth: 430, gap: 8, padding: 12, fillWidth: true},
+        h("Row", {alignItems: "center", gap: 6},
+          text("GitHub Trending", {fontSize: 15, fontWeight: 700}),
+          caption(inFlight ? "刷新中…" : entry ? "更新于 " + localTime(entry.checkedAt) : ""),
+          h("Spacer", {grow: 1}),
+          chip("今日", s.since === "daily", () => setSince("daily")),
+          chip("本周", s.since === "weekly", () => setSince("weekly")),
+          h("Text", {fontSize: 11, textColor: "accent",
+            onClick: () => { void run(true); }}, "刷新")),
+        h("Row", {alignItems: "center", gap: 2},
+          LANGS.slice(0, 6).map(l => chip(l.label, s.lang === l.slug, () => setLang(l.slug)))),
+        h("Row", {alignItems: "center", gap: 2},
+          LANGS.slice(6).map(l => chip(l.label, s.lang === l.slug, () => setLang(l.slug)))),
+        repos.length
+          ? h("Scroll", {maxHeight: 470, minHeight: 0, fillWidth: true},
+              h("Column", {gap: 2, fillWidth: true},
+                repos.map((r, i) => repoRow(r, i, s.since))))
+          : caption(inFlight ? "正在拉取 Trending…" : "暂时没有数据，点刷新重试。"),
+        s.error ? caption(s.error, {textColor: "danger"}) : null,
+        h("Divider", {orientation: "horizontal"}),
+        caption(periodLabel + "榜 · " + langLabel + " · 点击仓库打开 GitHub · 数据来自 github.com/trending · 每 6 小时刷新")),
+    };
+  },
+};
+  ]]></script>
+</bar>
