@@ -1,25 +1,70 @@
-<bar protocol-version="0" version="1.0.1" id="github-trending" title="GitHub Trending · GitHub 热门"
+<bar protocol-version="0" version="1.0.2" id="github-trending" title="GitHub Trending · GitHub 热门"
      category="developer-tools" description="GitHub 热门看板：菜单栏显示今日 Trending 第一名，面板列 Top 10 仓库的语言、总星数和今日新增，可切今日/本周并按语言过滤，每 6 小时更新，无需 token。GitHub Trending in your menu bar: today's No.1 repo and the top 10 with language and stars gained, daily/weekly and language filters, no token needed."
      license="MIT" refresh="6h" material="glass"
      icon="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRjk3MzE2IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBvbHlsaW5lIHBvaW50cz0iMjIgNyAxMy41IDE1LjUgOC41IDEwLjUgMiAxNyIvPjxwb2x5bGluZSBwb2ludHM9IjE2IDcgMjIgNyAyMiAxMyIvPjwvc3ZnPg=">
   <permissions>
     <network origin="https://github.com" />
   </permissions>
-  <docs><![CDATA[GitHub Trending · 热门仓库 — what's hot on GitHub today, in your menu bar.
+  <docs><![CDATA[GitHub Trending · 热门仓库 — 菜单栏看 GitHub 今天什么最火。
 
-The menu bar shows today's No.1 trending repository (e.g. "★ context-mode").
-The panel lists the top 10 repositories with their language, how many stars
-they gained today (or this week) and a short description. Click a repository
-to open it on GitHub.
+菜单栏显示当前榜单第一名（如「★ Decepticon」），悬停看仓库全名和
+本周期新增 star 数；名字过长时截断显示。面板列 Top 10：排名（前三
+橙色）、语言色点、仓库全名、语言、总 star、简介和本周期新增 star。
+点击仓库在浏览器打开 GitHub 页面。
 
-Tap 今日 / 本周 to switch between the daily and weekly charts, and tap a
-language (TypeScript, Python, Rust, Go, …) to filter. Your choices are
-stored only in this dashboard's local storage.
+配置：面板顶部可切换「今日 / 本周」榜单，并按语言过滤（全部、
+TypeScript、Python、Rust、Go、JavaScript、Java、C++、Swift、
+Kotlin、Shell）。今日和本周两个榜一起拉取，切换不用等；切换语言
+会重新拉取。周期和语言偏好、榜单缓存只存在看板本地存储，不上传。
+菜单栏右键菜单也能切今日/本周榜、立即刷新或打开 github.com/trending。
 
-Source: the public github.com/trending page, parsed directly — GitHub has
-no official Trending API. No token, no account. Refreshes every 6 hours;
-tap 刷新 to check now. If GitHub is unreachable, the last successful list
-stays on screen with a note.]]></docs>
+数据源：GitHub 没有官方 Trending API，看板直接解析公开的
+github.com/trending 页面（?since=daily / ?since=weekly 及各语言
+子页），无需 token 和账号。解析锚定页面稳定结构；拉取失败时保留
+上次成功的列表并提示，不会变空白。
+
+权限：仅声明一个网络来源——github.com；无文件、无系统权限，
+只读公开页面，不登录、不点 star、不写任何东西。
+
+刷新：每 6 小时自动刷新，也可点面板右上角「刷新」手动拉取；
+打开面板时若缓存超过 1 小时也会自动更新。
+
+注意：star 数以拉取时 Trending 页面显示为准，GitHub 会持续重算
+榜单，名次和数字随时可能变。
+
+---
+
+GitHub Trending — what's hot on GitHub today, in your menu bar.
+
+The menu bar shows the current chart's No.1 repository (e.g.
+"★ Decepticon"); hover for the full name and stars gained. The panel
+lists the top 10 with rank (top 3 in orange), language color dot,
+full name, language, total stars, description and stars gained in
+the period. Click a repository to open it on GitHub.
+
+Settings: switch between 今日 (daily) and 本周 (weekly) at the top
+of the panel, and filter by language (全部/all, TypeScript, Python,
+Rust, Go, JavaScript, Java, C++, Swift, Kotlin, Shell). Both periods
+are fetched together so switching is instant; changing language
+refetches. Your period/language choices and the chart cache live only
+in this dashboard's local storage. The menu-bar menu offers the same
+period switch, manual refresh, and a link to github.com/trending.
+
+Source: GitHub has no official Trending API, so the dashboard parses
+the public github.com/trending page directly (?since=daily /
+?since=weekly, plus per-language pages). No token, no account.
+Parsing is anchored on stable page hooks; if a fetch fails, the last
+successful list stays on screen with a note.
+
+Permissions: network access to exactly one origin — github.com.
+No file or system access. It only reads the public page: no login,
+no starring, no writes.
+
+Refresh: every 6 hours automatically, or tap 刷新 in the panel;
+opening the panel also refreshes when the cache is over an hour old.
+
+Notes: star counts are whatever the Trending page reports at fetch
+time; GitHub recomputes the chart continuously.]]></docs>
   <script apis="match-media localStorage"><![CDATA[
 // GitHub Trending · 热门仓库 for Metrix.Bar. MIT License.
 // Source: public https://github.com/trending page (no official API, no token).
