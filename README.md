@@ -152,3 +152,7 @@ Releases) and open it with Metrix.Bar.
 MIT
 
 - **1.0.5**：补 shell API 声明，点击仓库可打开网页；面板图标改图片渲染不再黑方块，窗口图标补尺寸
+
+**v1.0.6**：图标改命名图标 ri:fire-line、窗口改 frameless（悬停置顶/关闭，同 Speedtest）。
+
+- **1.0.6** — Named ri:fire-line icon and frameless window (hover pin/close, like Speedtest).

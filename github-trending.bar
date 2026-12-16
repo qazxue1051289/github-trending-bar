@@ -1,7 +1,7 @@
-<bar protocol-version="0" version="1.0.5" id="github-trending" title="GitHub Trending · GitHub 热门"
+<bar protocol-version="0" version="1.0.6" id="github-trending" title="GitHub Trending · GitHub 热门"
      category="developer-tools" description="GitHub 热门看板：菜单栏显示今日 Trending 第一名，面板列 Top 10 仓库的语言、总星数和今日新增，可切今日/本周并按语言过滤，刷新间隔可选（手动/1/6/12/24 小时，默认 6 小时），无需 token。GitHub Trending in your menu bar: today's No.1 repo and the top 10 with language and stars gained, daily/weekly and language filters; refresh interval adjustable (manual / 1 / 6 / 12 / 24 h, default 6 h), no token needed."
-     license="MIT" refresh="1h" material="solid" open-mode="window" window-style="standard"
-     icon="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSIxMSIgZmlsbD0iI0VBNTgwQyIvPjxwb2x5Z29uIHBvaW50cz0iMTMuNTAsNy4zMCAxNS4wMCwxMS40NCAxOS40MCwxMS41OCAxNS45MywxNC4yOSAxNy4xNCwxOC41MiAxMy41MCwxNi4wNSA5Ljg2LDE4LjUyIDExLjA3LDE0LjI5IDcuNjAsMTEuNTggMTIuMDAsMTEuNDQiIGZpbGw9IiNGRkZGRkYiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNC4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik04IDM4bDExLTExIDYgNSAxMy0xNSIvPjxwYXRoIGQ9Ik0yOSAxN2g5djkiLz48L2c+PC9zdmc+">
+     license="MIT" refresh="1h" material="solid" open-mode="window" window-style="frameless"
+     icon="ri:fire-line">
   <permissions>
     <network origin="https://github.com" />
   </permissions>
@@ -338,6 +338,7 @@ export default {
     const trayTitle = top ? "★ " + truncate(top.name, 24) : "★ Trending";
     return {
       tray: {
+        icon: "data:image/svg+xml," + encodeURIComponent(LOGO),
         title: trayTitle,
         tooltip: top
           ? periodLabel + " Trending 第 1：" + top.full +
