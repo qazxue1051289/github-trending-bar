@@ -150,3 +150,5 @@ Releases) and open it with Metrix.Bar.
 ## License
 
 MIT
+
+- **1.0.5**：补 shell API 声明，点击仓库可打开网页；面板图标改图片渲染不再黑方块，窗口图标补尺寸

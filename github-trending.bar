@@ -1,7 +1,7 @@
-<bar protocol-version="0" version="1.0.4" id="github-trending" title="GitHub Trending · GitHub 热门"
+<bar protocol-version="0" version="1.0.5" id="github-trending" title="GitHub Trending · GitHub 热门"
      category="developer-tools" description="GitHub 热门看板：菜单栏显示今日 Trending 第一名，面板列 Top 10 仓库的语言、总星数和今日新增，可切今日/本周并按语言过滤，刷新间隔可选（手动/1/6/12/24 小时，默认 6 小时），无需 token。GitHub Trending in your menu bar: today's No.1 repo and the top 10 with language and stars gained, daily/weekly and language filters; refresh interval adjustable (manual / 1 / 6 / 12 / 24 h, default 6 h), no token needed."
      license="MIT" refresh="1h" material="solid" open-mode="window" window-style="standard"
-     icon="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTEiIGZpbGw9IiNFQTU4MEMiLz48cG9seWdvbiBwb2ludHM9IjEzLjUwLDcuMzAgMTUuMDAsMTEuNDQgMTkuNDAsMTEuNTggMTUuOTMsMTQuMjkgMTcuMTQsMTguNTIgMTMuNTAsMTYuMDUgOS44NiwxOC41MiAxMS4wNywxNC4yOSA3LjYwLDExLjU4IDEyLjAwLDExLjQ0IiBmaWxsPSIjRkZGRkZGIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjQuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNOCAzOGwxMS0xMSA2IDUgMTMtMTUiLz48cGF0aCBkPSJNMjkgMTdoOXY5Ii8+PC9nPjwvc3ZnPg==">
+     icon="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSIxMSIgZmlsbD0iI0VBNTgwQyIvPjxwb2x5Z29uIHBvaW50cz0iMTMuNTAsNy4zMCAxNS4wMCwxMS40NCAxOS40MCwxMS41OCAxNS45MywxNC4yOSAxNy4xNCwxOC41MiAxMy41MCwxNi4wNSA5Ljg2LDE4LjUyIDExLjA3LDE0LjI5IDcuNjAsMTEuNTggMTIuMDAsMTEuNDQiIGZpbGw9IiNGRkZGRkYiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNC4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik04IDM4bDExLTExIDYgNSAxMy0xNSIvPjxwYXRoIGQ9Ik0yOSAxN2g5djkiLz48L2c+PC9zdmc+">
   <permissions>
     <network origin="https://github.com" />
   </permissions>
@@ -70,7 +70,7 @@ period also refreshes when that chart's cache is over an hour old.
 
 Notes: star counts are whatever the Trending page reports at fetch
 time; GitHub recomputes the chart continuously.]]></docs>
-  <script apis="match-media localStorage"><![CDATA[
+  <script apis="match-media localStorage shell"><![CDATA[
 // GitHub Trending · 热门仓库 for Metrix.Bar. MIT License.
 // Source: public https://github.com/trending page (no official API, no token).
 // Daily/weekly + language filter; choices and cache are local-only.
@@ -82,7 +82,7 @@ const h = (type, props, ...children) =>
   ({type, props: props || {}, children: children.flat().filter(c => c != null && c !== false && c !== "")});
 
 const STORE_KEY = "github-trending:v1";
-const LOGO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#EA580C"/><polygon points="13.50,7.30 15.00,11.44 19.40,11.58 15.93,14.29 17.14,18.52 13.50,16.05 9.86,18.52 11.07,14.29 7.60,11.58 12.00,11.44" fill="#FFFFFF"/><g fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 38l11-11 6 5 13-15"/><path d="M29 17h9v9"/></g></svg>`;
+const LOGO = `<svg width="48" height="48" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#EA580C"/><polygon points="13.50,7.30 15.00,11.44 19.40,11.58 15.93,14.29 17.14,18.52 13.50,16.05 9.86,18.52 11.07,14.29 7.60,11.58 12.00,11.44" fill="#FFFFFF"/><g fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 38l11-11 6 5 13-15"/><path d="M29 17h9v9"/></g></svg>`;
 const INTERVAL_OPTIONS = [
   {hours: 0, label: "手动"}, {hours: 1, label: "1小时"}, {hours: 6, label: "6小时"},
   {hours: 12, label: "12小时"}, {hours: 24, label: "24小时"},
@@ -355,7 +355,7 @@ export default {
       },
       panel: h("Column", {preferredWidth: 430, gap: 8, padding: 12, fillWidth: true},
         h("Row", {alignItems: "center", gap: 6},
-          h("Icon", {svg: LOGO, width: 22, height: 22, fontSize: 22, shrink: 0}),
+          h("Image", {src: "data:image/svg+xml;base64," + btoa(LOGO), width: 22, height: 22, shrink: 0}),
           text("GitHub Trending", {fontSize: 15, fontWeight: 700}),
           caption(inFlight ? "刷新中…" : entry ? "更新于 " + localTime(entry.checkedAt) : ""),
           h("Spacer", {grow: 1}),
