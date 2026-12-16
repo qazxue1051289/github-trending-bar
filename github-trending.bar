@@ -1,7 +1,7 @@
-<bar protocol-version="0" version="1.0.3" id="github-trending" title="GitHub Trending · GitHub 热门"
-     category="developer-tools" description="GitHub 热门看板：菜单栏显示今日 Trending 第一名，面板列 Top 10 仓库的语言、总星数和今日新增，可切今日/本周并按语言过滤，每 6 小时更新，无需 token。GitHub Trending in your menu bar: today's No.1 repo and the top 10 with language and stars gained, daily/weekly and language filters, no token needed."
-     license="MIT" refresh="6h" material="solid"
-     icon="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRjk3MzE2IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBvbHlsaW5lIHBvaW50cz0iMjIgNyAxMy41IDE1LjUgOC41IDEwLjUgMiAxNyIvPjxwb2x5bGluZSBwb2ludHM9IjE2IDcgMjIgNyAyMiAxMyIvPjwvc3ZnPg=">
+<bar protocol-version="0" version="1.0.4" id="github-trending" title="GitHub Trending · GitHub 热门"
+     category="developer-tools" description="GitHub 热门看板：菜单栏显示今日 Trending 第一名，面板列 Top 10 仓库的语言、总星数和今日新增，可切今日/本周并按语言过滤，刷新间隔可选（手动/1/6/12/24 小时，默认 6 小时），无需 token。GitHub Trending in your menu bar: today's No.1 repo and the top 10 with language and stars gained, daily/weekly and language filters; refresh interval adjustable (manual / 1 / 6 / 12 / 24 h, default 6 h), no token needed."
+     license="MIT" refresh="1h" material="solid" open-mode="window" window-style="standard"
+     icon="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTEiIGZpbGw9IiNFQTU4MEMiLz48cG9seWdvbiBwb2ludHM9IjEzLjUwLDcuMzAgMTUuMDAsMTEuNDQgMTkuNDAsMTEuNTggMTUuOTMsMTQuMjkgMTcuMTQsMTguNTIgMTMuNTAsMTYuMDUgOS44NiwxOC41MiAxMS4wNywxNC4yOSA3LjYwLDExLjU4IDEyLjAwLDExLjQ0IiBmaWxsPSIjRkZGRkZGIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjQuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNOCAzOGwxMS0xMSA2IDUgMTMtMTUiLz48cGF0aCBkPSJNMjkgMTdoOXY5Ii8+PC9nPjwvc3ZnPg==">
   <permissions>
     <network origin="https://github.com" />
   </permissions>
@@ -14,8 +14,10 @@
 
 配置：面板顶部可切换「今日 / 本周」榜单，并按语言过滤（全部、
 TypeScript、Python、Rust、Go、JavaScript、Java、C++、Swift、
-Kotlin、Shell）。今日和本周两个榜一起拉取，切换不用等；切换语言
-会重新拉取。周期和语言偏好、榜单缓存只存在看板本地存储，不上传。
+Kotlin、Shell），还可选择刷新间隔（手动 / 1 / 6 / 12 / 24 小时，
+默认 6 小时）。今日和本周两个榜一起拉取，切换不用等；切换语言
+会重新拉取。周期、语言和刷新间隔偏好、榜单缓存只存在看板本地
+存储，不上传。
 菜单栏右键菜单也能切今日/本周榜、立即刷新或打开 github.com/trending。
 
 数据源：GitHub 没有官方 Trending API，看板直接解析公开的
@@ -26,8 +28,9 @@ github.com/trending 页面（?since=daily / ?since=weekly 及各语言
 权限：仅声明一个网络来源——github.com；无文件、无系统权限，
 只读公开页面，不登录、不点 star、不写任何东西。
 
-刷新：每 6 小时自动刷新，也可点面板右上角「刷新」手动拉取；
-打开面板时若缓存超过 1 小时也会自动更新。
+刷新：默认每 6 小时自动刷新（间隔可在面板顶部改，记住选择），
+也可点面板右上角「刷新」手动拉取；切换周期时若该榜缓存超过
+1 小时也会自动更新。
 
 注意：star 数以拉取时 Trending 页面显示为准，GitHub 会持续重算
 榜单，名次和数字随时可能变。
@@ -43,11 +46,12 @@ full name, language, total stars, description and stars gained in
 the period. Click a repository to open it on GitHub.
 
 Settings: switch between 今日 (daily) and 本周 (weekly) at the top
-of the panel, and filter by language (全部/all, TypeScript, Python,
-Rust, Go, JavaScript, Java, C++, Swift, Kotlin, Shell). Both periods
-are fetched together so switching is instant; changing language
-refetches. Your period/language choices and the chart cache live only
-in this dashboard's local storage. The menu-bar menu offers the same
+of the panel, filter by language (全部/all, TypeScript, Python,
+Rust, Go, JavaScript, Java, C++, Swift, Kotlin, Shell), and pick the
+refresh interval (manual, 1, 6, 12 or 24 hours; default 6 hours).
+Both periods are fetched together so switching is instant; changing
+language refetches. Your period/language/interval choices and the
+chart cache live only in this dashboard's local storage. The menu-bar menu offers the same
 period switch, manual refresh, and a link to github.com/trending.
 
 Source: GitHub has no official Trending API, so the dashboard parses
@@ -60,8 +64,9 @@ Permissions: network access to exactly one origin — github.com.
 No file or system access. It only reads the public page: no login,
 no starring, no writes.
 
-Refresh: every 6 hours automatically, or tap 刷新 in the panel;
-opening the panel also refreshes when the cache is over an hour old.
+Refresh: every 6 hours by default (adjustable in the panel,
+remembered across restarts), or tap 刷新 in the panel; switching
+period also refreshes when that chart's cache is over an hour old.
 
 Notes: star counts are whatever the Trending page reports at fetch
 time; GitHub recomputes the chart continuously.]]></docs>
@@ -69,11 +74,19 @@ time; GitHub recomputes the chart continuously.]]></docs>
 // GitHub Trending · 热门仓库 for Metrix.Bar. MIT License.
 // Source: public https://github.com/trending page (no official API, no token).
 // Daily/weekly + language filter; choices and cache are local-only.
+// v1.0.4: colored rounded-square icon, larger refresh button, selectable
+// refresh interval (manual / 1 / 6 / 12 / 24 h, default 6 h; the 1h host tick
+// is gated by the stored interval in scheduled()).
 
 const h = (type, props, ...children) =>
   ({type, props: props || {}, children: children.flat().filter(c => c != null && c !== false && c !== "")});
 
 const STORE_KEY = "github-trending:v1";
+const LOGO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#EA580C"/><polygon points="13.50,7.30 15.00,11.44 19.40,11.58 15.93,14.29 17.14,18.52 13.50,16.05 9.86,18.52 11.07,14.29 7.60,11.58 12.00,11.44" fill="#FFFFFF"/><g fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 38l11-11 6 5 13-15"/><path d="M29 17h9v9"/></g></svg>`;
+const INTERVAL_OPTIONS = [
+  {hours: 0, label: "手动"}, {hours: 1, label: "1小时"}, {hours: 6, label: "6小时"},
+  {hours: 12, label: "12小时"}, {hours: 24, label: "24小时"},
+];
 const TOP_N = 10;
 const LANGS = [
   {slug: "", label: "全部"},
@@ -103,12 +116,42 @@ function loadStore() {
     const data = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
     if (data && data.cache && typeof data.cache === "object") { store = data; return store; }
   } catch {}
-  store = {since: "daily", lang: "", cache: {}, error: ""};
+  store = {since: "daily", lang: "", cache: {}, error: "",
+    intervalHours: 6, lastRunAt: null};
   return store;
 }
 function saveStore() {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch {}
 }
+
+// Refresh interval: stored in the store; data from older versions has no
+// intervalHours and falls back to the original 6-hour default. lastRunAt is
+// stamped on every fetch attempt; older data has none, so the first
+// scheduled tick after upgrading fetches once and starts the clock.
+function intervalHours() {
+  const v = loadStore().intervalHours;
+  return INTERVAL_OPTIONS.some(o => o.hours === v) ? v : 6;
+}
+// The host ticks scheduled() every hour (refresh="1h"); only run when the
+// chosen interval has elapsed since the last fetch attempt (manual or auto).
+// 30s slack absorbs tick jitter so an hourly interval is not skipped.
+function shouldRun(now) {
+  const iv = intervalHours();
+  if (iv === 0) return false; // manual only
+  const last = loadStore().lastRunAt || 0;
+  if (!last) return true;
+  return (now == null ? Date.now() : now) - last >= iv * 3600000 - 30000;
+}
+function setIntervalHours(hours) {
+  loadStore().intervalHours = hours;
+  saveStore();
+  $metrix.invalidate();
+  if (shouldRun()) void run(true); // newly chosen interval already overdue: fetch now
+}
+const intervalLabel = () => {
+  const iv = intervalHours();
+  return iv ? `每 ${iv} 小时刷新` : "手动刷新";
+};
 function cacheKey(since, lang) { return since + ":" + lang; }
 function currentEntry() {
   const s = loadStore();
@@ -176,6 +219,8 @@ async function run(force) {
   const entry = currentEntry();
   if (!force && entry && Date.now() - entry.checkedAt < 3600 * 1000) return;
   inFlight = true;
+  s.lastRunAt = Date.now();
+  saveStore();
   $metrix.invalidate();
   try {
     // Fetch both periods for the chosen language so 今日/本周 switching is instant.
@@ -234,6 +279,28 @@ function chip(label, active, onClick) {
     onClick}, (active ? "● " : "") + label);
 }
 
+function refreshButton() {
+  const onClick = () => { void run(true); };
+  return h("Row", {alignItems: "center", gap: 4, paddingY: 6, paddingX: 12, radius: 8,
+      background: "surfaceHover", hover: {background: "surfaceHover"}, shrink: 0, onClick},
+    h("Text", {fontSize: 14, fontWeight: 600, textColor: "accent", onClick}, "刷新"));
+}
+
+function intervalChips() {
+  const cur = intervalHours();
+  return h("Row", {alignItems: "center", gap: 6},
+    caption("自动刷新"),
+    INTERVAL_OPTIONS.map(o => {
+      const selected = o.hours === cur;
+      const onClick = () => setIntervalHours(o.hours);
+      return h("Row", {key: o.hours, alignItems: "center", paddingY: 4, paddingX: 8, radius: 10,
+          background: selected ? "accent" : "surfaceHover",
+          hover: {background: "surfaceHover"}, shrink: 0, onClick},
+        h("Text", {fontSize: 11, fontWeight: selected ? 700 : 400,
+          textColor: selected ? "#FFFFFF" : "textMuted", onClick}, o.label));
+    }));
+}
+
 function repoRow(repo, index, since) {
   const detail = [repo.lang || null,
     repo.total != null ? "★ " + fmtNum(repo.total) : null].filter(Boolean).join(" · ");
@@ -256,6 +323,7 @@ function repoRow(repo, index, since) {
 
 export default {
   async scheduled(env) {
+    if (!shouldRun()) return;
     await Promise.race([run(true), new Promise(r => setTimeout(r, 45000))]);
   },
 
@@ -287,17 +355,18 @@ export default {
       },
       panel: h("Column", {preferredWidth: 430, gap: 8, padding: 12, fillWidth: true},
         h("Row", {alignItems: "center", gap: 6},
+          h("Icon", {svg: LOGO, width: 22, height: 22, fontSize: 22, shrink: 0}),
           text("GitHub Trending", {fontSize: 15, fontWeight: 700}),
           caption(inFlight ? "刷新中…" : entry ? "更新于 " + localTime(entry.checkedAt) : ""),
           h("Spacer", {grow: 1}),
           chip("今日", s.since === "daily", () => setSince("daily")),
           chip("本周", s.since === "weekly", () => setSince("weekly")),
-          h("Text", {fontSize: 11, textColor: "accent",
-            onClick: () => { void run(true); }}, "刷新")),
+          refreshButton()),
         h("Row", {alignItems: "center", gap: 2},
           LANGS.slice(0, 6).map(l => chip(l.label, s.lang === l.slug, () => setLang(l.slug)))),
         h("Row", {alignItems: "center", gap: 2},
           LANGS.slice(6).map(l => chip(l.label, s.lang === l.slug, () => setLang(l.slug)))),
+        intervalChips(),
         repos.length
           ? h("Scroll", {maxHeight: 470, minHeight: 0, fillWidth: true},
               h("Column", {gap: 2, fillWidth: true},
@@ -305,7 +374,7 @@ export default {
           : caption(inFlight ? "正在拉取 Trending…" : "暂时没有数据，点刷新重试。"),
         s.error ? caption(s.error, {textColor: "danger"}) : null,
         h("Divider", {orientation: "horizontal"}),
-        caption(periodLabel + "榜 · " + langLabel + " · 点击仓库打开 GitHub · 数据来自 github.com/trending · 每 6 小时刷新")),
+        caption(periodLabel + "榜 · " + langLabel + " · 点击仓库打开 GitHub · 数据来自 github.com/trending · " + intervalLabel())),
     };
   },
 };
