@@ -1,6 +1,6 @@
-<bar protocol-version="0" version="1.0.2" id="github-trending" title="GitHub Trending · GitHub 热门"
+<bar protocol-version="0" version="1.0.3" id="github-trending" title="GitHub Trending · GitHub 热门"
      category="developer-tools" description="GitHub 热门看板：菜单栏显示今日 Trending 第一名，面板列 Top 10 仓库的语言、总星数和今日新增，可切今日/本周并按语言过滤，每 6 小时更新，无需 token。GitHub Trending in your menu bar: today's No.1 repo and the top 10 with language and stars gained, daily/weekly and language filters, no token needed."
-     license="MIT" refresh="6h" material="glass"
+     license="MIT" refresh="6h" material="solid"
      icon="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRjk3MzE2IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBvbHlsaW5lIHBvaW50cz0iMjIgNyAxMy41IDE1LjUgOC41IDEwLjUgMiAxNyIvPjxwb2x5bGluZSBwb2ludHM9IjE2IDcgMjIgNyAyMiAxMyIvPjwvc3ZnPg=">
   <permissions>
     <network origin="https://github.com" />
@@ -236,8 +236,7 @@ function chip(label, active, onClick) {
 
 function repoRow(repo, index, since) {
   const detail = [repo.lang || null,
-    repo.total != null ? "★ " + fmtNum(repo.total) : null,
-    repo.desc ? truncate(repo.desc, 72) : null].filter(Boolean).join(" · ");
+    repo.total != null ? "★ " + fmtNum(repo.total) : null].filter(Boolean).join(" · ");
   return h("Row", {key: repo.full, alignItems: "center", gap: 8, paddingY: 5, paddingX: 4,
       radius: 6, fillWidth: true, hover: {background: "surfaceHover"},
       tooltip: "点击打开 " + repo.url,
@@ -248,7 +247,8 @@ function repoRow(repo, index, since) {
       background: LANG_COLORS[repo.lang] || "#8E8E93"}),
     h("Column", {grow: 1, basis: 0, minWidth: 0, gap: 2},
       text(repo.full, {fontWeight: 600}),
-      caption(detail)),
+      detail ? caption(detail) : null,
+      repo.desc ? caption(repo.desc) : null),
     repo.gained != null
       ? text("+" + fmtNum(repo.gained) + " ★", {fontWeight: 600, fontFeatures: "tnum"})
       : null);
